@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AssetFlow - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-compact">
+                <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                    <path d="M8 8H40V24H8Z" fill="#10b981" stroke="#10b981" stroke-width="2"/>
+                    <path d="M8 24H40V40H8Z" fill="#059669" stroke="#059669" stroke-width="2"/>
+                </svg>
+            </div>
+            <h2>AssetFlow</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3 class="nav-section-title">Dashboard</h3>
+                <a href="#" class="nav-item active" onclick="navigateTo('dashboard')">
+                    <span class="icon">📊</span>
+                    <span class="label">Dashboard</span>
+                </a>
+            </div>
+
+            <div class="nav-section" id="org-section" style="display: none;">
+                <h3 class="nav-section-title">Organization</h3>
+                <a href="#" class="nav-item" onclick="navigateTo('departments')">
+                    <span class="icon">🏢</span>
+                    <span class="label">Departments</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('employees')">
+                    <span class="icon">👥</span>
+                    <span class="label">Employee Directory</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('categories')">
+                    <span class="icon">🏷️</span>
+                    <span class="label">Asset Categories</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Asset Management</h3>
+                <a href="#" class="nav-item" onclick="navigateTo('assets')">
+                    <span class="icon">📦</span>
+                    <span class="label">Assets</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('allocation')">
+                    <span class="icon">📋</span>
+                    <span class="label">Allocation & Transfer</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Resources</h3>
+                <a href="#" class="nav-item" onclick="navigateTo('booking')">
+                    <span class="icon">📅</span>
+                    <span class="label">Resource Booking</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Maintenance</h3>
+                <a href="#" class="nav-item" onclick="navigateTo('maintenance')">
+                    <span class="icon">🔧</span>
+                    <span class="label">Maintenance Requests</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('maintenance-approval')">
+                    <span class="icon">✅</span>
+                    <span class="label">Approvals</span>
+                </a>
+            </div>
+
+            <div class="nav-section" id="audit-section" style="display: none;">
+                <h3 class="nav-section-title">Audit & Compliance</h3>
+                <a href="#" class="nav-item" onclick="navigateTo('audit')">
+                    <span class="icon">🔍</span>
+                    <span class="label">Audit Cycles</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('audit-reports')">
+                    <span class="icon">📊</span>
+                    <span class="label">Discrepancy Reports</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Reports & Analytics</h3>
+                <a href="#" class="nav-item" onclick="navigateTo('reports')">
+                    <span class="icon">📈</span>
+                    <span class="label">Reports</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('kpi')">
+                    <span class="icon">📊</span>
+                    <span class="label">KPI Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('notifications')">
+                    <span class="icon">🔔</span>
+                    <span class="label">Notifications</span>
+                    <span class="badge" id="notif-badge" style="display: none;">0</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="avatar" id="user-avatar">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="user-name">User</div>
+                    <div class="user-role" id="user-role">Role</div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <h1 id="page-title">Dashboard</h1>
+                <p id="page-subtitle"></p>
+            </div>
+            <div class="header-right">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search...">
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <!-- Dashboard Page -->
+            <section id="dashboard-page" class="page active">
+                <div class="kpi-grid">
+                    <div class="kpi-card" id="kpi-available">
+                        <div class="kpi-header">
+                            <span class="icon">📦</span>
+                            <span class="title">Available Assets</span>
+                        </div>
+                        <div class="kpi-value">0</div>
+                        <div class="kpi-trend">↑ Last 7 days</div>
+                    </div>
+
+                    <div class="kpi-card" id="kpi-allocated">
+                        <div class="kpi-header">
+                            <span class="icon">✓</span>
+                            <span class="title">Allocated Assets</span>
+                        </div>
+                        <div class="kpi-value">0</div>
+                        <div class="kpi-trend">→ No change</div>
+                    </div>
+
+                    <div class="kpi-card" id="kpi-maintenance">
+                        <div class="kpi-header">
+                            <span class="icon">🔧</span>
+                            <span class="title">Under Maintenance</span>
+                        </div>
+                        <div class="kpi-value">0</div>
+                        <div class="kpi-trend">↓ Decreasing</div>
+                    </div>
+
+                    <div class="kpi-card alert" id="kpi-overdue">
+                        <div class="kpi-header">
+                            <span class="icon">⚠️</span>
+                            <span class="title">Overdue Returns</span>
+                        </div>
+                        <div class="kpi-value">0</div>
+                        <div class="kpi-trend">Action required</div>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <h3>Quick Actions</h3>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="quick-action-asset" onclick="navigateTo('assets')">
+                                📦 Register Asset
+                            </button>
+                            <button class="btn btn-secondary" onclick="navigateTo('booking')">
+                                📅 Book Resource
+                            </button>
+                            <button class="btn btn-secondary" onclick="navigateTo('maintenance')">
+                                🔧 Raise Request
+                            </button>
+                            <button class="btn btn-secondary" id="quick-action-approve" onclick="navigateTo('maintenance-approval')" style="display: none;">
+                                ✅ Approve Requests
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="activity-list">
+                            <div class="activity-item">
+                                <span class="activity-icon">📦</span>
+                                <div class="activity-content">
+                                    <div class="activity-title">Asset registered</div>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-icon">✓</span>
+                                <div class="activity-content">
+                                    <div class="activity-title">Asset allocated to John Doe</div>
+                                    <div class="activity-time">5 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Assets Page -->
+            <section id="assets-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" id="add-asset-btn" onclick="openAssetModal()">+ Add Asset</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="assets-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset ID</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Serial Number</th>
+                                    <th>Status</th>
+                                    <th>Allocated To</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assets-tbody">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No assets found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Allocation Page -->
+            <section id="allocation-page" class="page">
+                <div class="card">
+                    <h3>Asset Allocation & Transfer</h3>
+                    <form id="allocation-form" onsubmit="handleAllocation(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Select Asset</label>
+                                <select id="asset-select" required>
+                                    <option value="">-- Select Asset --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Current Status</label>
+                                <input type="text" id="asset-status" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Allocate To (Employee)</label>
+                                <select id="employee-select" required>
+                                    <option value="">-- Select Employee --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Allocate To (Department)</label>
+                                <select id="department-select" required>
+                                    <option value="">-- Select Department --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group full">
+                                <label>Notes</label>
+                                <textarea id="allocation-notes" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Allocate Asset</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Allocation History</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="allocation-history">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No allocation history</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Booking Page -->
+            <section id="booking-page" class="page">
+                <div class="card">
+                    <h3>Book Shared Resource</h3>
+                    <form id="booking-form" onsubmit="handleBooking(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Resource</label>
+                                <select id="resource-select" required>
+                                    <option value="">-- Select Resource --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="booking-date" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Start Time</label>
+                                <input type="time" id="start-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label>End Time</label>
+                                <input type="time" id="end-time" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group full">
+                                <label>Purpose</label>
+                                <textarea id="booking-purpose" rows="2" required></textarea>
+                            </div>
+                        </div>
+
+                        <div id="overlap-warning" class="alert alert-warning" style="display: none;">
+                            ⚠️ This time slot overlaps with existing bookings
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Book Resource</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Your Bookings</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="bookings-table">
+                            <thead>
+                                <tr>
+                                    <th>Resource</th>
+                                    <th>Date</th>
+                                    <th>Time Slot</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-tbody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No bookings found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Maintenance Page -->
+            <section id="maintenance-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="openMaintenanceModal()">+ Raise Request</button>
+                </div>
+                <div class="card">
+                    <h3>Maintenance Requests</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="maintenance-table">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Asset</th>
+                                    <th>Issue</th>
+                                    <th>Raised By</th>
+                                    <th>Status</th>
+                                    <th>Date Raised</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maintenance-tbody">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No requests found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Maintenance Approval Page -->
+            <section id="maintenance-approval-page" class="page">
+                <div class="card">
+                    <h3>Pending Approvals</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="approval-table">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Asset</th>
+                                    <th>Issue</th>
+                                    <th>Requested By</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approval-tbody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No pending approvals</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audit Page -->
+            <section id="audit-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="startAuditCycle()">+ Start Audit Cycle</button>
+                </div>
+                <div class="card">
+                    <h3>Audit Cycles</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Cycle ID</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Assigned Auditor</th>
+                                    <th>Status</th>
+                                    <th>Discrepancies Found</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-tbody">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No audit cycles</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Page -->
+            <section id="reports-page" class="page">
+                <div class="card">
+                    <h3>Asset Reports</h3>
+                    <div class="report-filters">
+                        <select onchange="generateReport(this.value)">
+                            <option value="">-- Select Report --</option>
+                            <option value="asset-status">Asset Status Report</option>
+                            <option value="allocation">Allocation Report</option>
+                            <option value="overdue">Overdue Returns Report</option>
+                            <option value="maintenance">Maintenance Summary</option>
+                            <option value="utilization">Resource Utilization</option>
+                        </select>
+                    </div>
+                    <div id="report-output" class="report-output"></div>
+                </div>
+            </section>
+
+            <!-- KPI Dashboard -->
+            <section id="kpi-page" class="page">
+                <div class="kpi-detailed-grid">
+                    <div class="kpi-large-card">
+                        <h3>Asset Lifecycle Status</h3>
+                        <div id="status-chart" class="chart-placeholder">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="kpi-large-card">
+                        <h3>Asset Allocation Trend</h3>
+                        <div id="allocation-chart" class="chart-placeholder">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="kpi-stat-card">
+                        <h4>Average Asset Age</h4>
+                        <div class="stat-value">2.5 years</div>
+                        <div class="stat-detail">Across all assets</div>
+                    </div>
+
+                    <div class="kpi-stat-card">
+                        <h4>Utilization Rate</h4>
+                        <div class="stat-value">78%</div>
+                        <div class="stat-detail">Resources in use</div>
+                    </div>
+
+                    <div class="kpi-stat-card">
+                        <h4>Maintenance Efficiency</h4>
+                        <div class="stat-value">94%</div>
+                        <div class="stat-detail">On-time completions</div>
+                    </div>
+
+                    <div class="kpi-stat-card">
+                        <h4>Audit Compliance</h4>
+                        <div class="stat-value">99.2%</div>
+                        <div class="stat-detail">Inventory accuracy</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifications Page -->
+            <section id="notifications-page" class="page">
+                <div class="card">
+                    <h3>Notifications & Alerts</h3>
+                    <div class="notification-list" id="notification-list">
+                        <div class="notification-item urgent">
+                            <span class="icon">⚠️</span>
+                            <div class="content">
+                                <div class="title">Overdue Asset Return</div>
+                                <div class="message">Laptop LT-001 is 3 days overdue for return</div>
+                                <div class="time">1 hour ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Departments Page -->
+            <section id="departments-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="openDeptModal()">+ Add Department</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="departments-table">
+                            <thead>
+                                <tr>
+                                    <th>Department Name</th>
+                                    <th>Head</th>
+                                    <th>Employee Count</th>
+                                    <th>Assets</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departments-tbody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No departments found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Employees Page -->
+            <section id="employees-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="openEmployeeModal()">+ Add Employee</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="employees-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Assigned Assets</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-tbody">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No employees found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories Page -->
+            <section id="categories-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="openCategoryModal()">+ Add Category</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="categories-table">
+                            <thead>
+                                <tr>
+                                    <th>Category Name</th>
+                                    <th>Description</th>
+                                    <th>Total Assets</th>
+                                    <th>Available</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categories-tbody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No categories found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()"></div>
+    
+    <div id="asset-modal" class="modal">
+        <div class="modal-header">
+            <h2>Add Asset</h2>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <form id="asset-form" onsubmit="handleAssetSubmit(event)">
+            <div class="form-group">
+                <label>Asset Name</label>
+                <input type="text" id="asset-name" required>
+            </div>
+            <div class="form-group">
+                <label>Serial Number</label>
+                <input type="text" id="asset-serial" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="asset-category" required>
+                    <option value="">Select Category</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Purchase Date</label>
+                <input type="date" id="asset-purchase-date" required>
+            </div>
+            <div class="form-group">
+                <label>Cost</label>
+                <input type="number" id="asset-cost" step="0.01" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Asset</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="maintenance-modal" class="modal">
+        <div class="modal-header">
+            <h2>Raise Maintenance Request</h2>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <form id="maintenance-form" onsubmit="handleMaintenanceSubmit(event)">
+            <div class="form-group">
+                <label>Asset</label>
+                <select id="maintenance-asset" required>
+                    <option value="">Select Asset</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Issue Description</label>
+                <textarea id="issue-description" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <select id="priority-level" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AssetFlow - Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <!-- Logo Section -->
+        <div class="login-header">
+            <div class="logo">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <path d="M8 8H40V24H8Z" fill="#10b981" stroke="#10b981" stroke-width="2"/>
+                    <path d="M8 24H40V40H8Z" fill="#059669" stroke="#059669" stroke-width="2"/>
+                    <circle cx="14" cy="14" r="3" fill="white"/>
+                    <circle cx="24" cy="14" r="3" fill="white"/>
+                    <circle cx="34" cy="14" r="3" fill="white"/>
+                    <circle cx="14" cy="30" r="3" fill="white"/>
+                    <circle cx="24" cy="30" r="3" fill="white"/>
+                    <circle cx="34" cy="30" r="3" fill="white"/>
+                </svg>
+                <h1>AssetFlow</h1>
+            </div>
+            <p class="tagline">Enterprise Asset & Resource Management</p>
+        </div>
+
+        <!-- Main Content -->
+        <div id="login-content">
+            <!-- Portal Selection Screen -->
+            <div id="portal-selection" class="auth-screen active">
+                <h2>How would you like to sign in?</h2>
+                <p class="description">Select your role to access the system</p>
+                
+                <div class="portal-grid">
+                    <div class="portal-card" onclick="goToLogin('Admin')">
+                        <div class="portal-icon admin">👨‍💼</div>
+                        <h3>Administrator</h3>
+                        <p>Full system access and configuration</p>
+                    </div>
+
+                    <div class="portal-card" onclick="goToLogin('Asset Manager')">
+                        <div class="portal-icon manager">📦</div>
+                        <h3>Asset Manager</h3>
+                        <p>Register, allocate assets & approve transfers</p>
+                    </div>
+
+                    <div class="portal-card" onclick="goToLogin('Department Head')">
+                        <div class="portal-icon head">👥</div>
+                        <h3>Department Head</h3>
+                        <p>Approve department allocations & book resources</p>
+                    </div>
+
+                    <div class="portal-card" onclick="goToLogin('Employee')">
+                        <div class="portal-icon employee">👤</div>
+                        <h3>Employee</h3>
+                        <p>View assets and raise requests</p>
+                    </div>
+
+                    <div class="portal-card" onclick="goToLogin('Auditor')">
+                        <div class="portal-icon auditor">🔍</div>
+                        <h3>Auditor</h3>
+                        <p>Run audits and generate discrepancy reports</p>
+                    </div>
+
+                    <div class="portal-card" onclick="goToLogin('Maintenance')">
+                        <div class="portal-icon maintenance">🔧</div>
+                        <h3>Maintenance Staff</h3>
+                        <p>Manage maintenance requests and repairs</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Screen -->
+            <div id="login-form-screen" class="auth-screen">
+                <div class="form-header">
+                    <button class="back-btn" onclick="backToPortals()">← Back</button>
+                    <h2>Sign In</h2>
+                </div>
+
+                <div id="login-role-info" class="role-info"></div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="remember" name="remember">
+                        <label for="remember">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                </form>
+
+                <div class="signup-link">
+                    Don't have an account? <a href="#" onclick="goToSignup()">Create one</a>
+                </div>
+
+                <div id="login-error" class="alert alert-danger" style="display: none;"></div>
+            </div>
+
+            <!-- Signup Screen -->
+            <div id="signup-screen" class="auth-screen">
+                <div class="form-header">
+                    <button class="back-btn" onclick="backToPortals()">← Back</button>
+                    <h2>Create Employee Account</h2>
+                </div>
+
+                <form id="signupForm" onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label for="fullname">Full Name</label>
+                        <input type="text" id="fullname" name="fullname" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <input type="email" id="signup-email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Sales">Sales</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" name="password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <input type="password" id="confirm-password" name="confirm-password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+
+                <div id="signup-error" class="alert alert-danger" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="login-footer">
+            <p>&copy; 2026 AssetFlow. All rights reserved. | <a href="#">Privacy Policy</a></p>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>
