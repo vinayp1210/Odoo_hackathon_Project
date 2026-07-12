@@ -23,7 +23,6 @@ def _build_database_url(cfg):
     dbname = cfg.get('database')
     return f"mysql+pymysql://{user}:{password}@{host}:{port}/{dbname}"
 
-
 # Create a SQLAlchemy engine using the same DB settings (requires pymysql)
 try:
     DATABASE_URL = _build_database_url(DB_CONFIG)
@@ -50,7 +49,7 @@ def init_db():
         host=DB_CONFIG.get('host', 'localhost'),
         port=DB_CONFIG.get('port', 3306),
         user=DB_CONFIG.get('user', 'root'),
-        password=DB_CONFIG.get('password', ''),
+        password=DB_CONFIG.get('password', 'yourpassword'),
         connection_timeout=10
     )
     cur = conn.cursor()
