@@ -85,3 +85,5 @@ CREATE TABLE IF NOT EXISTS login_history (
 );
 
 -- Seed default admin (password: admin123)
+INSERT INTO employees (name, email, password_hash, role) VALUES 
+('Admin User', 'admin123@gmail.com', SHA2('admin123', 256), 'Admin')

@@ -21,8 +21,8 @@ Use any of these email/password combinations:
 
 ```
 Admin Portal:
-  📧 admin@assetflow.com
-  🔑 admin123
+  📧 admin123@gmail.com
+  🔑 admin @123
 
 Asset Manager:
   📧 manager@assetflow.com

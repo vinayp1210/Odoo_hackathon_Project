@@ -220,7 +220,7 @@ Step 5: Explore!
 🔐 TEST CREDENTIALS (6 Different Roles)
 ════════════════════════════════════════════════════════════════════════════════
 
-Admin:              admin@assetflow.com         password: admin123
+Admin:              admin123@gmail.com        password: admin @123
 Asset Manager:      manager@assetflow.com       password: manager123
 Department Head:    head@assetflow.com          password: head123
 Employee:           employee@assetflow.com      password: emp123

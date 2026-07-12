@@ -29,7 +29,7 @@ AssetFlow/
 
 | Role | Email | Password |
 |------|-------|----------|
-| **Admin** | admin@assetflow.com | admin123 |
+| **Admin** | admin123@gmail.com | admin @123 |
 | **Asset Manager** | manager@assetflow.com | manager123 |
 | **Department Head** | head@assetflow.com | head123 |
 | **Employee** | employee@assetflow.com | emp123 |

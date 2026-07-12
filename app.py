@@ -2,15 +2,37 @@ from flask import Flask, render_template, request, redirect, session, Response
 from werkzeug.security import generate_password_hash, check_password_hash
 import mysql.connector
 import csv, io
+from config import DB_CONFIG, SECRET_KEY
+from sqlalchemy import create_engine
+import urllib.parse
 
 app = Flask(__name__)
-app.secret_key = 'assetflow-hackathon'
-
-DB_CONFIG = {'host':'localhost','user':'root','password':'yourpassword','database':'assetflow'}
+app.secret_key = SECRET_KEY
 
 # ---------- DB Helpers ----------
 def get_db():
     return mysql.connector.connect(**DB_CONFIG)
+
+
+# ---------- Optional SQLAlchemy engine (usable elsewhere in the app) ----------
+def _build_database_url(cfg):
+    user = cfg.get('user')
+    password = urllib.parse.quote_plus(cfg.get('password') or '')
+    host = cfg.get('host')
+    port = cfg.get('port', 3306)
+    dbname = cfg.get('database')
+    return f"mysql+pymysql://{user}:{password}@{host}:{port}/{dbname}"
+
+
+# Create a SQLAlchemy engine using the same DB settings (requires pymysql)
+try:
+    DATABASE_URL = _build_database_url(DB_CONFIG)
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+except Exception:
+    engine = None
+
+def get_sqlalchemy_engine():
+    return engine
 
 def query(sql, params=(), fetch=None, commit=False):
     conn = get_db(); cur = conn.cursor(dictionary=True)
@@ -24,7 +46,13 @@ def query(sql, params=(), fetch=None, commit=False):
 
 # ---------- Schema + Seed (run once at startup) ----------
 def init_db():
-    conn = mysql.connector.connect(host='localhost', user='root', password='yourpassword')
+    conn = mysql.connector.connect(
+        host=DB_CONFIG.get('host', 'localhost'),
+        port=DB_CONFIG.get('port', 3306),
+        user=DB_CONFIG.get('user', 'root'),
+        password=DB_CONFIG.get('password', ''),
+        connection_timeout=10
+    )
     cur = conn.cursor()
     cur.execute("CREATE DATABASE IF NOT EXISTS assetflow")
     conn.commit(); cur.close(); conn.close()
@@ -72,8 +100,8 @@ def init_db():
             query("INSERT INTO departments (name, status) VALUES (%s,%s)", ('Unassigned','Active'), commit=True)
         query("""INSERT INTO employees (name,email,password_hash,department_id,role)
             VALUES (%s,%s,%s,1,'Admin')""",
-            ('System Admin','admin@company.com', generate_password_hash('admin123')), commit=True)
-        print("Seeded admin: admin@company.com / admin123")
+            ('System Admin','admin123@gmail.com', generate_password_hash('admin @123')), commit=True)
+        print("Seeded admin: admin123@gmail.com / admin @123")
 
 # ---------- Auth Helpers ----------
 def logged_in(): return 'uid' in session

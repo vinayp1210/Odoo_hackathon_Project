@@ -255,7 +255,7 @@ index.html       → App UI
 
 ### Quick Login Info
 ```
-Admin:           admin@assetflow.com / admin123
+Admin:           admin123@gmail.com / admin @123
 Asset Manager:   manager@assetflow.com / manager123
 Dept Head:       head@assetflow.com / head123
 Employee:        employee@assetflow.com / emp123
