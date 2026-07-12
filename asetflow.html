@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html><head><title>AssetFlow</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head><body>
+{% if page in ['login','signup','portal_select'] %}
+<!-- ===== AUTH PAGES (no sidebar) ===== -->
+<div class="container mt-5">
+
+{% if page == 'portal_select' %}
+<div class="text-center mb-4"><h3>AssetFlow</h3><p class="text-muted">Select how you'd like to sign in</p></div>
+<div class="row justify-content-center g-3" style="max-width:700px;margin:auto">
+{% set roles = [('Admin','Full system access'),('Asset Manager','Register/allocate, approve transfers & maintenance'),
+('Department Head','Approve dept allocations, book resources'),('Employee','View assigned assets, raise requests')] %}
+{% for r, desc in roles %}
+<div class="col-6"><a href="/login?portal={{r|urlencode}}" class="text-decoration-none">
+<div class="card p-3 h-100 border-success"><h5>{{r}}</h5><small class="text-muted">{{desc}}</small></div>
+</a></div>
+{% endfor %}</div>
+
+{% elif page == 'login' %}
+<div class="mx-auto" style="max-width:400px">
+<h3 class="text-center">AssetFlow – login</h3>
+{% if portal %}<div class="alert alert-info">Signing in as: <b>{{portal}}</b></div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{error}}</div>{% endif %}
+<form method="POST">
+<label>Email</label><input name="email" class="form-control mb-2">
+<label>Password</label><input name="password" type="password" class="form-control mb-2">
+<button class="btn btn-success w-100">Login</button></form>
+<hr><p>New here? Sign up creates an employee account.</p>
+<a href="/signup" class="btn btn-outline-secondary w-100">Create Account</a>
+</div>
+
+{% elif page == 'signup' %}
+<div class="mx-auto" style="max-width:400px">
+<h3>Create Employee Account</h3>
+{% if error %}<div class="alert alert-danger">{{error}}</div>{% endif %}
+<form method="POST">
+<input name="name" class="form-control mb-2" placeholder="Full name">
+<input name="email" class="form-control mb-2" placeholder="Email">
+<input name="password" type="password" class="form-control mb-2" placeholder="Password">
+<button class="btn btn-success w-100">Sign up</button></form>
+</div>
+{% endif %}
+</div>
+
+{% else %}
+<!-- ===== APP PAGES (with sidebar) ===== -->
+<div class="d-flex">
+<div class="bg-light border-end vh-100 p-3" style="width:220px">
+<h5 class="mb-4">AssetFlow</h5>
+<ul class="nav flex-column">
+{% set items = [('dashboard','Dashboard'),('org_setup','Organization setup'),('assets','Assets'),
+('allocation','Allocation & Transfer'),('booking','Resource Booking'),('maintenance','Maintenance'),
+('audit','Audit'),('reports','Reports'),('notifications','Notifications')] %}
+{% for endpoint, label in items %}
+<li class="nav-item"><a class="nav-link {% if page==endpoint %}bg-success text-white rounded{% endif %}"
+href="/{{endpoint}}">{{label}}</a></li>
+{% endfor %}
+</ul></div>
+<div class="p-4 flex-grow-1">
+
+{% if page == 'dashboard' %}
+<h4>Today's Overview — {{name}} ({{role}})</h4>
+<div class="row g-3 my-2">
+{% if role in ['Admin','Asset Manager'] %}
+<div class="col-3"><div class="card p-3"><small>Available</small><h3>{{available}}</h3></div></div>
+<div class="col-3"><div class="card p-3"><small>Allocated</small><h3>{{allocated}}</h3></div></div>
+{% elif role == 'Department Head' %}
+<div class="col-3"><div class="card p-3"><small>Dept Active</small><h3>{{allocated}}</h3></div></div>
+{% else %}
+<div class="col-3"><div class="card p-3"><small>My Assets</small><h3>{{allocated}}</h3></div></div>
+{% endif %}
+<div class="col-3"><div class="card p-3 border-danger"><small>Overdue</small><h3 class="text-danger">{{overdue}}</h3></div></div>
+</div>
+{% if overdue > 0 %}<div class="alert alert-danger">{{overdue}} asset(s) overdue for return</div>{% endif %}
+<div class="d-flex gap-2 my-3">
+{% if role in ['Admin','Asset Manager'] %}<a href="/assets/register" class="btn btn-success">+ Register Asset</a>{% endif %}
+<a href="/booking" class="btn btn-outline-success">Book Resource</a>
+<a href="/maintenance" class="btn btn-outline-secondary">Raise Request</a>
+</div>
+
+{% elif page == 'org_setup' %}
+<h4>Organization Setup</h4>
+<ul class="nav nav-tabs mb-3">
+<li class="nav-item"><a class="nav-link {% if tab=='departments' %}active{% endif %}" href="?tab=departments">Departments</a></li>
+<li class="nav-item"><a class="nav-link {% if tab=='categories' %}active{% endif %}" href="?tab=categories">Categories</a></li>
+<li class="nav-item"><a class="nav-link {% if tab=='employees' %}active{% endif %}" href="?tab=employees">Employee</a></li>
+</ul>
+{% if tab=='departments' %}
+<form method="POST" action="/org-setup/department/add" class="row g-2 mb-3">
+<div class="col-3"><input name="name" class="form-control" placeholder="Dept name" required></div>
+<div class="col-3"><input name="parent_id" class="form-control" placeholder="Parent ID"></div>
+<div class="col-2"><button class="btn btn-success">+ Add</button></div></form>
+<table class="table"><tr><th>Department</th><th>Head</th><th>Parent</th><th>Status</th></tr>
+{% for d in departments %}<tr><td>{{d.name}}</td><td>{{d.head_id or '--'}}</td><td>{{d.parent_id or '--'}}</td>
+<td><span class="badge bg-success">{{d.status}}</span></td></tr>{% endfor %}</table>
+{% elif tab=='categories' %}
+<form method="POST" action="/org-setup/category/add" class="row g-2 mb-3">
+<div class="col-3"><input name="name" class="form-control" placeholder="Category name" required></div>
+<div class="col-2"><button class="btn btn-success">+ Add</button></div></form>
+<table class="table"><tr><th>Category</th></tr>{% for c in categories %}<tr><td>{{c.name}}</td></tr>{% endfor %}</table>
+{% elif tab=='employees' %}
+<table class="table"><tr><th>Name</th><th>Email</th><th>Dept</th><th>Role</th><th>Status</th><th>Promote</th></tr>
+{% for e in employees %}<tr><td>{{e.name}}</td><td>{{e.email}}</td><td>{{e.dept_name}}</td>
+<td><span class="badge bg-secondary">{{e.role}}</span></td><td>{{e.status}}</td><td>
+<form method="POST" action="/org-setup/employee/promote" class="d-flex gap-1">
+<input type="hidden" name="employee_id" value="{{e.id}}">
+<select name="role" class="form-select form-select-sm">
+<option value="Employee">Employee</option><option value="Department Head">Department Head</option>
+<option value="Asset Manager">Asset Manager</option></select>
+<button class="btn btn-sm btn-outline-success">Set</button></form></td></tr>{% endfor %}</table>
+{% endif %}
+
+{% elif page == 'assets' %}
+<div class="d-flex justify-content-between mb-3"><h4>Assets</h4>
+{% if can_manage %}<a href="/assets/register" class="btn btn-success">+ Register Asset</a>{% endif %}</div>
+<form method="GET" class="row g-2 mb-3">
+<div class="col-4"><input name="q" value="{{q}}" class="form-control" placeholder="Search tag/serial/name"></div>
+<div class="col-2"><select name="category" class="form-select"><option value="">Category</option>
+{% for c in categories %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select></div>
+<div class="col-2"><select name="status" class="form-select"><option value="">Status</option>
+{% for s in ['Available','Allocated','Reserved','Under Maintenance','Lost','Retired','Disposed'] %}
+<option value="{{s}}">{{s}}</option>{% endfor %}</select></div>
+<div class="col-2"><button class="btn btn-outline-success">Filter</button></div></form>
+<table class="table"><tr><th>Tag</th><th>Name</th><th>Category</th><th>Status</th><th>Location</th></tr>
+{% for a in assets %}<tr><td>{{a.tag}}</td><td><a href="/allocation?asset_id={{a.id}}">{{a.name}}</a></td>
+<td>{{a.cat_name}}</td><td><span class="badge {% if a.status=='Available' %}bg-success{% elif a.status=='Allocated' %}bg-primary{% else %}bg-secondary{% endif %}">{{a.status}}</span></td>
+<td>{{a.location}}</td></tr>{% endfor %}</table>
+
+{% elif page == 'asset_form' %}
+<h4>Register Asset</h4>
+<form method="POST">
+<input name="name" class="form-control mb-2" placeholder="Asset name" required>
+<select name="category_id" class="form-select mb-2" required>
+{% for c in categories %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
+<input name="serial_number" class="form-control mb-2" placeholder="Serial number">
+<input name="acquisition_date" type="date" class="form-control mb-2">
+<input name="acquisition_cost" type="number" class="form-control mb-2" placeholder="Cost">
+<input name="condition" class="form-control mb-2" placeholder="Condition">
+<input name="location" class="form-control mb-2" placeholder="Location">
+<div class="form-check mb-2"><input type="checkbox" name="bookable" class="form-check-input"><label>Bookable</label></div>
+<button class="btn btn-success">Register</button></form>
+
+{% elif page == 'allocation' %}
+<h4>Asset Allocation & Transfer</h4>
+<form method="GET" class="mb-3"><select name="asset_id" class="form-select" onchange="this.form.submit()">
+<option value="">Select asset...</option>
+{% for a in assets %}<option value="{{a.id}}" {% if asset_id==a.id|string %}selected{% endif %}>{{a.tag}} - {{a.name}}</option>{% endfor %}
+</select></form>
+{% if asset_id %}
+{% if current %}
+<div class="alert alert-danger">Already allocated to {{current.emp_name}} ({{current.dept_name or ''}})<br>
+Direct re-allocation blocked — submit transfer request</div>
+<h6>Transfer Request</h6>
+<form method="POST" action="/allocation/transfer" class="row g-2">
+<input type="hidden" name="asset_id" value="{{asset_id}}">
+<input type="hidden" name="from_employee_id" value="{{current.emp_id}}">
+<div class="col-4"><input class="form-control" value="{{current.emp_name}}" disabled></div>
+<div class="col-4"><select name="to_employee_id" class="form-select" required><option value="">Select Employee...</option>
+{% for e in employees %}<option value="{{e.id}}">{{e.name}}</option>{% endfor %}</select></div>
+<div class="col-12"><textarea name="reason" class="form-control my-2" placeholder="Reason"></textarea></div>
+<div class="col-3"><button class="btn btn-success">Submit Request</button></div></form>
+{% if can_manage %}<form method="POST" action="/allocation/return" class="mt-3">
+<input type="hidden" name="asset_id" value="{{asset_id}}">
+<input name="return_notes" class="form-control mb-2" placeholder="Condition notes">
+<button class="btn btn-outline-secondary">Mark Returned</button></form>{% endif %}
+{% elif can_manage %}
+<h6>Allocate this asset</h6>
+<form method="POST" action="/allocation/allocate" class="row g-2">
+<input type="hidden" name="asset_id" value="{{asset_id}}">
+<div class="col-3"><select name="employee_id" class="form-select" required><option value="">Employee...</option>
+{% for e in employees %}<option value="{{e.id}}">{{e.name}}</option>{% endfor %}</select></div>
+<div class="col-3"><input name="expected_return" type="date" class="form-control"></div>
+<div class="col-3"><button class="btn btn-success">Allocate</button></div></form>
+{% endif %}
+<h6 class="mt-4">Allocation History</h6><ul class="list-group">
+{% for h in history %}<li class="list-group-item">{{h.allocated_date}} - Allocated to {{h.emp_name}}
+{% if h.actual_return %} | Returned {{h.actual_return}} - {{h.return_notes}}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+
+{% elif page == 'booking' %}
+<h4>Resource Booking</h4>
+<form method="GET" class="mb-3"><select name="resource_id" class="form-select" onchange="this.form.submit()">
+<option value="">Select resource...</option>
+{% for r in resources %}<option value="{{r.id}}" {% if resource_id==r.id|string %}selected{% endif %}>{{r.tag}} - {{r.name}}</option>{% endfor %}
+</select></form>
+{% if resource_id %}
+{% if request.args.get('error')=='conflict' %}<div class="alert alert-danger">Requested slot conflicts — unavailable</div>{% endif %}
+<h6>Existing Bookings</h6><ul class="list-group mb-3">
+{% for b in bookings %}<li class="list-group-item d-flex justify-content-between">
+<span>{{b.booking_date}} | {{b.start_time}}–{{b.end_time}} - {{b.emp_name}} <span class="badge bg-info">{{b.status}}</span></span>
+<form method="POST" action="/booking/cancel/{{b.id}}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+</li>{% endfor %}</ul>
+<h6>Book a slot</h6><form method="POST" action="/booking/create" class="row g-2">
+<input type="hidden" name="asset_id" value="{{resource_id}}">
+<div class="col-3"><input name="booking_date" type="date" class="form-control" required></div>
+<div class="col-2"><input name="start_time" type="time" class="form-control" required></div>
+<div class="col-2"><input name="end_time" type="time" class="form-control" required></div>
+<div class="col-2"><button class="btn btn-success">Book a slot</button></div></form>
+{% endif %}
+
+{% elif page == 'maintenance' %}
+<h4>Maintenance Management</h4>
+<form method="POST" action="/maintenance/raise" class="row g-2 mb-4">
+<div class="col-3"><select name="asset_id" class="form-select" required><option value="">Select asset</option>
+{% for a in assets %}<option value="{{a.id}}">{{a.tag}} - {{a.name}}</option>{% endfor %}</select></div>
+<div class="col-3"><input name="issue" class="form-control" placeholder="Describe issue" required></div>
+<div class="col-2"><select name="priority" class="form-select"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+<div class="col-2"><button class="btn btn-success">Raise request</button></div></form>
+<div class="row">
+{% for col in columns %}<div class="col"><h6>{{col}}</h6>
+{% for r in grouped[col] %}<div class="card p-2 mb-2"><b>{{r.tag}}</b> - {{r.name}}<br><small>{{r.issue}}</small>
+{% if can_approve and col != 'Resolved' %}<form method="POST" action="/maintenance/advance/{{r.id}}">
+<button class="btn btn-sm btn-outline-success mt-1">Advance →</button></form>{% endif %}</div>{% endfor %}
+</div>{% endfor %}</div>
+
+{% elif page == 'reports' %}
+<h4>Reports & Analytics</h4>
+<div class="row">
+<div class="col-6"><h6>Utilization by Department</h6><canvas id="deptChart"></canvas></div>
+<div class="col-6"><h6>Assets by Category</h6><canvas id="catChart"></canvas></div>
+</div>
+<h6 class="mt-4">Idle Assets</h6><ul class="list-group mb-3">
+{% for i in idle %}<li class="list-group-item">{{i.tag}} - {{i.name}} - {{i.location}}</li>{% endfor %}</ul>
+<a href="/reports/export" class="btn btn-success">Export report</a>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('deptChart'), {type:'bar', data:{
+labels:[{% for d in dept_summary %}"{{d.dept}}",{% endfor %}],
+datasets:[{label:'Active Allocations', data:[{% for d in dept_summary %}{{d.total}},{% endfor %}], backgroundColor:'#ffd966'}]}});
+new Chart(document.getElementById('catChart'), {type:'line', data:{
+labels:[{% for c in cat_util %}"{{c.category}}",{% endfor %}],
+datasets:[{label:'Assets', data:[{% for c in cat_util %}{{c.count}},{% endfor %}], borderColor:'#e06666'}]}});
+</script>
+{% endif %}
+</div></div>
+{% endif %}
+</body></html>
